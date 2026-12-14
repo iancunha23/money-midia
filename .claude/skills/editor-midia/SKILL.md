@@ -23,6 +23,17 @@ Por que importa: o Premiere e o Photoshop são apps gráficos. Mesmo no PC, voc�
 não clica neles — você **gera arquivos que eles abrem** (timeline em XML,
 legendas .srt, scripts .jsx) e usa ffmpeg para o trabalho automático.
 
+### API local + painel do Premiere (preferido no PC)
+
+O repositório traz uma API (`api/servidor.py`, guia em `api/LEIA-ME.md`) e um
+painel para o Premiere (`premiere-plugin/`). No PC, teste `GET
+http://127.0.0.1:8765/saude`. Se responder, mande o trabalho por ela
+(`POST /videos` com a lista de cortes, `POST /fotos`) em vez de rodar os
+scripts à mão: ela guarda o histórico em `Vídeos\MoneyMidia` e o painel
+"Money Mídia" importa a timeline no Premiere sozinho. Se não responder, peça
+ao usuário para dar dois cliques em `iniciar-api.bat`, ou siga o fluxo
+manual abaixo.
+
 ## 2. Entenda o pedido (pergunte só o que faltar)
 
 Classifique o vídeo pela duração — veja `references/formatos.md` para as
