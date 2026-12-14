@@ -72,6 +72,12 @@ jobs:
           $atalho = Join-Path ([Environment]::GetFolderPath("Desktop")) "API Money Midia.lnk"
           if (-not (Test-Path $atalho)) { Write-Host "FALHA: atalho nao criado"; exit 1 }
           Write-Host "OK: atalho criado"
+          $auto = Join-Path ([Environment]::GetFolderPath("Startup")) "API Money Midia.lnk"
+          if (-not (Test-Path $auto)) { Write-Host "FALHA: API nao configurada para ligar com o Windows"; exit 1 }
+          Write-Host "OK: API liga com o Windows"
+          $ccx = Get-ChildItem -Filter "MoneyMidia-*.ccx" | Select-Object -First 1
+          if (-not $ccx) { Write-Host "FALHA: painel nao empacotado (.ccx)"; exit 1 }
+          Write-Host "OK: painel empacotado em $($ccx.Name)"
           $s = $null
           foreach ($i in 1..20) {
             try { $s = Invoke-RestMethod "http://127.0.0.1:8765/saude" -TimeoutSec 3; break } catch { Start-Sleep 2 }

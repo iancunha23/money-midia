@@ -22,11 +22,34 @@ async function contarItens(projeto) {
   return itens.length;
 }
 
+async function projetoAtivo() {
+  try { return await ppro.Project.getActiveProject(); } catch (e) { return null; }
+}
+
+// Sem projeto aberto: abre (ou cria) o projeto fixo MoneyMidia.prproj na pasta da API.
+async function garantirProjeto() {
+  const atual = await projetoAtivo();
+  if (atual) return atual;
+  const r = await fetch(`${API}/saude`);
+  const { pasta } = await r.json();
+  const caminho = `${pasta.replace(/[\\/]+$/, "")}\\MoneyMidia.prproj`;
+  status(`Abrindo o projeto ${caminho}...`);
+  try {
+    const p = await ppro.Project.open(caminho);
+    if (p) return p;
+  } catch (e) { /* ainda não existe: cria abaixo */ }
+  try {
+    const p = await ppro.Project.createProject(caminho);
+    if (p) return p;
+  } catch (e) { /* cai no aviso */ }
+  return projetoAtivo();
+}
+
 async function importar() {
-  const projeto = await ppro.Project.getActiveProject();
-  if (!projeto) { status("Abra (ou crie) um projeto no Premiere primeiro.", "erro"); return; }
   const lista = await pendentes();
   if (!lista.length) { status("Nada novo para importar.", "ok"); return; }
+  const projeto = await garantirProjeto();
+  if (!projeto) { status("Não consegui abrir um projeto. Abra (ou crie) um no Premiere.", "erro"); return; }
 
   let feitos = 0;
   for (const t of lista) {
@@ -43,6 +66,7 @@ async function importar() {
       feitos++;
     }
   }
+  if (feitos) { try { await projeto.save(); } catch (e) { /* salvar é opcional */ } }
   status(feitos ? `${feitos} trabalho(s) importado(s). Procure no painel Projeto.`
                 : "Não consegui importar. Use Arquivo > Importar no XML (veja a lista).",
          feitos ? "ok" : "erro");
