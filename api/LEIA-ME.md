@@ -10,7 +10,12 @@ Claude / você ──pedido──▶ API local (127.0.0.1:8765) ──gera──
 
 ## 1. Instalar uma vez (no PC com Windows)
 
-Abra o **Terminal** (botão Iniciar > digite "Terminal") e rode, um por vez:
+1. Baixe este repositório (`money-midia`) para o PC. No GitHub: botão verde **Code > Download ZIP**, e extraia numa pasta comum (ex.: `Documentos\money-midia`).
+2. Dê dois cliques em **`instalar.bat`**. Ele instala sozinho o Python, o FFmpeg e o Pillow, confere tudo, cria o atalho **API Money Midia** na Área de Trabalho e já liga a API.
+3. Se o Windows perguntar "Deseja permitir que este app faça alterações?", clique em **Sim**.
+4. Se no fim aparecer um aviso amarelo sobre o FFmpeg, feche a janela e rode o `instalar.bat` de novo (é normal na primeira vez).
+
+<details><summary>Fazer à mão, sem o instalador</summary>
 
 ```
 winget install -e --id Python.Python.3.12
@@ -19,14 +24,13 @@ winget install -e --id Python.Python.3.12
 winget install -e --id Gyan.FFmpeg
 ```
 ```
-py -3 -m pip install pillow
+py -3 -m pip install -r requirements.txt
 ```
-
-Feche e abra o Terminal de novo depois disso. Baixe este repositório (`money-midia`) para o PC.
+</details>
 
 ## 2. Ligar a API
 
-Dê dois cliques em **`iniciar-api.bat`** (na pasta do repositório). Uma janela preta abre dizendo
+Dê dois cliques no atalho **API Money Midia** da Área de Trabalho (ou em `iniciar-api.bat`). Uma janela preta abre dizendo
 `API Money Mídia rodando em http://127.0.0.1:8765`. Deixe-a aberta enquanto trabalha.
 
 Os trabalhos ficam em `Vídeos\MoneyMidia\trabalhos\`.
