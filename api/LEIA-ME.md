@@ -30,20 +30,31 @@ py -3 -m pip install -r requirements.txt
 
 ## 2. Ligar a API
 
-Dê dois cliques no atalho **API Money Midia** da Área de Trabalho (ou em `iniciar-api.bat`). Uma janela preta abre dizendo
-`API Money Mídia rodando em http://127.0.0.1:8765`. Deixe-a aberta enquanto trabalha.
+O instalador deixa a API **ligando sozinha toda vez que o Windows inicia** (janela minimizada).
+Se precisar ligar à mão: dois cliques no atalho **API Money Midia** da Área de Trabalho.
 
 Os trabalhos ficam em `Vídeos\MoneyMidia\trabalhos\`.
 
-## 3. Instalar o painel no Premiere (Premiere Pro 25.6 ou mais novo)
+## 3. Painel no Premiere (Premiere Pro 25.6 ou mais novo)
 
-1. Instale o **UXP Developer Tool** pelo app Creative Cloud (aba Apps > procurar "UXP Developer Tool").
-2. Abra o UXP Developer Tool > **Add Plugin** > escolha `premiere-plugin\manifest.json`.
-3. Com o Premiere aberto, clique em **Load** ao lado do plugin.
-4. No Premiere: **Janela > Extensões (UXP) > Money Mídia** (o nome do menu pode variar por versão).
+O instalador empacota o painel (`MoneyMidia-<versão>.ccx`) e abre a instalação do Creative Cloud:
+clique em **Instalar** e reinicie o Premiere. O painel fica instalado de vez,
+sem o UXP Developer Tool. Abra em **Janela > Extensões (UXP) > Money Mídia** e deixe-o aberto (pode encaixar num canto).
 
-O painel mostra se a API está ligada e importa as timelines prontas a cada 30 s (ou no botão).
+Com **Importar sozinho a cada 30 s** marcado, o painel assume o Premiere quando chega uma edição:
+- se não houver projeto aberto, ele abre (ou cria) `Vídeos\MoneyMidia\MoneyMidia.prproj`;
+- importa a timeline, as legendas e o vídeo;
+- salva o projeto.
+
 Se a importação automática falhar, o caminho do `.xml` aparece no painel: use **Arquivo > Importar**.
+
+<details><summary>Alternativa para desenvolvimento: UXP Developer Tool</summary>
+
+1. Instale o **UXP Developer Tool** pelo app Creative Cloud.
+2. No Premiere, ligue **Editar > Preferências > Plug-ins > Ativar modo de desenvolvedor** e reinicie.
+3. No UXP Developer Tool: **Add Plugin** > `premiere-plugin\manifest.json` > **Load**.
+   Carregado assim, o painel some quando o Premiere fecha.
+</details>
 
 ## 4. Rotas da API (para o Claude ou outros programas)
 

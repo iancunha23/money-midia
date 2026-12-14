@@ -88,6 +88,16 @@ $lnk.WorkingDirectory = $Raiz
 $lnk.Save()
 Ok "Atalho criado"
 
+# 5b. API liga sozinha quando o Windows inicia (minimizada)
+Passo "API ligando junto com o Windows"
+$inicio = [Environment]::GetFolderPath("Startup")
+$lnk2 = $ws.CreateShortcut((Join-Path $inicio "API Money Midia.lnk"))
+$lnk2.TargetPath = Join-Path $Raiz "iniciar-api.bat"
+$lnk2.WorkingDirectory = $Raiz
+$lnk2.WindowStyle = 7
+$lnk2.Save()
+Ok "A API vai ligar sozinha toda vez que o Windows iniciar"
+
 # 6. Ligar a API agora
 Passo "Ligando a API"
 Start-Process -FilePath (Join-Path $Raiz "iniciar-api.bat") -WorkingDirectory $Raiz
@@ -99,4 +109,30 @@ try {
     Aviso "A API ainda nao respondeu. Veja a janela preta 'API Money Midia' que abriu."
 }
 
-Write-Host "`nPronto! Proximo passo: carregar o painel no Premiere (veja api\LEIA-ME.md, parte 3)." -ForegroundColor Green
+# 7. Painel do Premiere instalado de vez (sem UXP Developer Tool)
+Passo "Painel Money Midia no Premiere"
+$saida = Rodar-Python (Join-Path $Raiz "api\empacotar_plugin.py")
+$ccx = if ($saida) { "$($saida | Select-Object -Last 1)".Trim() } else { "" }
+if (-not $ccx -or -not (Test-Path $ccx)) {
+    Aviso "Nao consegui empacotar o painel. Use o UXP Developer Tool (api\LEIA-ME.md, parte 3)."
+} else {
+    Ok "Painel empacotado: $ccx"
+    $upia = Join-Path ${env:CommonProgramFiles} "Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe"
+    $instalado = $false
+    if (Test-Path $upia) {
+        & $upia /install "$ccx" | Out-Host
+        $instalado = ($LASTEXITCODE -eq 0)
+    }
+    if ($instalado) {
+        Ok "Painel instalado. Reinicie o Premiere e abra Janela > Extensoes (UXP) > Money Midia"
+    } else {
+        try {
+            Start-Process -FilePath $ccx -ErrorAction Stop
+            Aviso "Abriu a instalacao do Creative Cloud: clique em 'Instalar' (ou 'Instalar localmente') e depois reinicie o Premiere."
+        } catch {
+            Aviso "Creative Cloud nao encontrado. Instale o painel dando dois cliques em: $ccx"
+        }
+    }
+}
+
+Write-Host "`nPronto! A API liga sozinha com o Windows e o painel importa as edicoes no Premiere." -ForegroundColor Green
