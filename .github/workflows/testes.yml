@@ -56,3 +56,28 @@ jobs:
         run: |
           $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + $env:Path
           python testes/teste_completo.py
+
+  instalador-windows:
+    # Roda o instalar.ps1 de verdade num Windows limpo do GitHub (sem preparar nada antes)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar o instalador (como o duplo clique no instalar.bat)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1
+      - name: Conferir o resultado
+        shell: powershell
+        run: |
+          $atalho = Join-Path ([Environment]::GetFolderPath("Desktop")) "API Money Midia.lnk"
+          if (-not (Test-Path $atalho)) { Write-Host "FALHA: atalho nao criado"; exit 1 }
+          Write-Host "OK: atalho criado"
+          $s = $null
+          foreach ($i in 1..20) {
+            try { $s = Invoke-RestMethod "http://127.0.0.1:8765/saude" -TimeoutSec 3; break } catch { Start-Sleep 2 }
+          }
+          if (-not $s) { Write-Host "FALHA: API nao respondeu"; exit 1 }
+          $s | ConvertTo-Json
+          if (-not $s.ffmpeg) { Write-Host "FALHA: API nao achou o ffmpeg"; exit 1 }
+          if (-not $s.pillow) { Write-Host "FALHA: API nao achou o Pillow"; exit 1 }
+          Write-Host "OK: API ligada com ffmpeg e Pillow"
