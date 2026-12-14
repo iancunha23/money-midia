@@ -1,0 +1,58 @@
+name: Testes automáticos
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"   # toda segunda de manhã, para notar se algo quebrou sozinho
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar FFmpeg e Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install -r requirements.txt
+      - name: Conferir o painel do Premiere
+        run: |
+          node --check premiere-plugin/main.js
+          python -c "import json; json.load(open('premiere-plugin/manifest.json'))"
+      - name: Teste completo (skill + API + vídeo + foto)
+        run: python testes/teste_completo.py
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir o instalador (sem erros de escrita)
+        shell: powershell
+        run: |
+          $erros = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\instalar.ps1", [ref]$null, [ref]$erros) | Out-Null
+          if ($erros.Count -gt 0) { $erros | ForEach-Object { Write-Host $_ }; exit 1 }
+          Write-Host "instalar.ps1 sem erros"
+      - name: Instalar FFmpeg e Pillow
+        shell: powershell
+        run: |
+          choco install ffmpeg -y --no-progress
+          python -m pip install -r requirements.txt
+      - name: Teste completo no Windows
+        shell: powershell
+        run: |
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + $env:Path
+          python testes/teste_completo.py
