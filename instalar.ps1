@@ -14,9 +14,10 @@ function Atualizar-Path {
     $env:Path = "$m;$u"
 }
 
-function Tem($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
+function Tem($cmd) { [bool](Get-Command $cmd -CommandType Application -ErrorAction SilentlyContinue) }
 
-function Py { & $script:PyExe @script:PyArgs @args }
+# Nome diferente de "py" de proposito: no PowerShell uma funcao "Py" esconderia o programa py.exe
+function Rodar-Python { & $script:PyExe @script:PyArgs @args }
 
 function Achar-Python {
     if (Tem "py") { return @("py", "-3") }
@@ -50,9 +51,9 @@ if ($py.Count -eq 0) {
     $py = @(Achar-Python)
     if ($py.Count -eq 0) { throw "Python instalado, mas o Windows ainda nao o encontra. Feche esta janela e rode instalar.bat de novo." }
 }
-$script:PyExe = $py[0]
+$script:PyExe = (Get-Command $py[0] -CommandType Application | Select-Object -First 1).Source
 $script:PyArgs = @($py | Select-Object -Skip 1)
-$versao = Py --version
+$versao = Rodar-Python --version
 Ok "$versao"
 
 # 2. FFmpeg
@@ -68,14 +69,14 @@ if (Tem "ffmpeg") {
 
 # 3. Pillow
 Passo "Pillow (edicao de fotos)"
-Py -m pip install --upgrade --quiet pip
-Py -m pip install --quiet -r (Join-Path $Raiz "requirements.txt")
+Rodar-Python -m pip install --upgrade --quiet pip
+Rodar-Python -m pip install --quiet -r (Join-Path $Raiz "requirements.txt")
 if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar o Pillow." }
 Ok "Pillow instalado"
 
 # 4. Verificacao geral
 Passo "Verificando tudo"
-Py (Join-Path $Raiz ".claude\skills\editor-midia\scripts\detectar_ambiente.py")
+Rodar-Python (Join-Path $Raiz ".claude\skills\editor-midia\scripts\detectar_ambiente.py")
 
 # 5. Atalho na Area de Trabalho
 Passo "Atalho 'API Money Midia' na Area de Trabalho"
